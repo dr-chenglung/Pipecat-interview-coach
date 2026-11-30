@@ -15,8 +15,16 @@ The voice pipeline is built with [Pipecat](https://github.com/pipecat-ai/pipecat
 - **No comments during the interview**: like a real interview, Manager Shen only asks questions. He does not judge your answers until the end.
 - **Feedback at the end**: first your strengths, then what to improve, then clear suggestions, for example how to use the STAR method.
 - **You can interrupt**: you can start talking while Manager Shen is speaking. With speakers on (no headphones), his own voice from the speakers does not interrupt him.
-- **Camera (optional)**: you can turn on your camera so Manager Shen can see you. Then the final feedback can include advice on your body language. The camera is off by default.
+- **Camera (optional)**: before you start, you can choose to turn on your camera so Manager Shen can see you. Then the final feedback can include advice on your body language. The camera is off by default.
 - **Interview record**: the right side of the page shows what both of you said.
+
+## Demo video
+
+A full mock interview (about 2 minutes): opening, self-introduction, follow-up questions, and the final feedback. The candidate's voice was made with speech synthesis. Manager Shen's answers are generated live by Gemini Live.
+
+[![Watch the demo video (2 min)](docs/images/video-cover.png)](https://youtu.be/s8g4ObQSX0I)
+
+YouTube: <https://youtu.be/s8g4ObQSX0I> · Video file: [docs/videos/interview-demo.mp4](docs/videos/interview-demo.mp4)
 
 ## Screenshots
 
@@ -61,9 +69,11 @@ If the echo is very strong in your setup, set `ECHO_GUARD=1` in `server/.env`. T
 
 ### Camera
 
-The camera is off by default. During the interview, click "📷 鏡頭" (Camera) to turn it on. A small image of yourself appears at the bottom right.
+The camera is off by default. To use it, click "📷 鏡頭" (Camera) **before** you click "開始面試" (Start interview). When the interview starts, a small image of yourself appears at the bottom right. If you started with the camera on, you can turn it off and on again during the interview. If you started with the camera off, you cannot turn it on later.
 
-With the camera on, the server sends about one image per second to Gemini Live. Manager Shen does not comment on how you look during the interview. In the final feedback he can give body language advice, for example whether you look at the camera and whether you sit up straight. If the camera was never on, he treats it like a phone interview and only talks about your answers.
+With the camera on, the server sends about one image per second to Gemini Live. Manager Shen does not comment on how you look during the interview. In the final feedback he can give body language advice, for example whether you look at the camera and whether you sit up straight.
+
+Why must you choose before you start? Manager Shen's instructions (the prompt) are set when the interview starts. In our tests, if the prompt mentioned the camera at all, Manager Shen sometimes said "you have your camera on, so look at the camera more" even when the camera was off. So the server adds the camera instructions only when you choose the camera. With the camera off, Manager Shen does not know that a camera exists.
 
 **Note:** with the camera on, your image is sent to Google. A session with video reaches the Gemini Live session time limit sooner, so the server turns on "context window compression": when the conversation gets long, Gemini shortens the older parts so the session can continue.
 

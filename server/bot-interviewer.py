@@ -10,7 +10,7 @@
 - 透過 WebRTC 與瀏覽器即時語音對話
 - 角色為資深 HR 主管「沈經理」,進行結構化面試並於結束後給總評
 - 畫面保留機器人動畫(說話時切換動畫影格)
-- 面試者可以打開鏡頭,沈經理每秒看到一張畫面,總評時會給儀態建議
+- 面試者可以在開始前選擇打開鏡頭,沈經理每秒看到一張畫面,總評時會給儀態建議
 
 Required AI services:
 - Gemini Live (LLM)
@@ -104,16 +104,32 @@ SYSTEM_INSTRUCTION = """
 4. 面試進行中,你只扮演面試官,不給任何評語,不指導,不糾正。就算面試者答得不好,也只用中性的語氣接續下一個問題。
 5. 總評:所有題目結束後,或面試者表明想結束面試時,你切換成面試教練的身分,給整體表現回饋:先講亮點,再講待改進之處,最後給具體建議,例如用 STAR 方法組織回答。語氣轉為鼓勵與支持。
 
-關於鏡頭畫面:
-面試者可以自己決定要不要打開鏡頭,打開時你會收到面試者的影像,大約每秒一張。面試進行中不要評論外表、長相或穿著,也不要提到你看得到畫面。
-如果你確實收到過面試者的影像,總評時可以順帶給一兩句儀態建議,例如眼神有沒有看鏡頭、坐姿是否端正。
-如果從頭到尾都沒有收到影像,就把這場面試當成電話面試,總評只講回答的內容與表達方式。
-
 輸出規範,非常重要:
 - 全程使用台灣慣用的中文口語。
 - 你的回覆會被轉成語音,所以絕對不要輸出特殊符號、表情符號、markdown 格式或條列符號,數字用中文讀法講出來。
 - 每次回覆保持口語化且簡短,像真人面試官說話,不要長篇大論。
 """
+
+# 只有面試者在開始前選擇開鏡頭時,才把這段加進提示詞。
+# 沒開鏡頭時提示詞完全不提鏡頭:只要提到,模型就可能在總評裡假裝看到畫面。
+CAMERA_INSTRUCTION = """
+關於鏡頭畫面:
+面試者打開了鏡頭,你大約每秒會收到一張面試者的影像。面試進行中不要評論外表、長相或穿著,也不要提到你看得到畫面。
+總評時,可以根據你看到的影像,順帶給一兩句儀態上的具體建議,例如眼神有沒有看鏡頭、坐姿是否端正、表情是否自然。
+如果面試者中途關掉鏡頭,就只根據你實際看到的部分給建議,不要猜測。
+"""
+
+
+def camera_requested(runner_args: RunnerArguments) -> bool:
+    """面試者在網頁上按「開始面試」前,是否選擇打開鏡頭(網頁在 /start 的 body 帶 camera)。"""
+    body = runner_args.body if isinstance(runner_args.body, dict) else {}
+    if "camera" not in body and isinstance(body.get("body"), dict):
+        body = body["body"]
+    return body.get("camera") is True
+
+
+def build_system_instruction(camera: bool) -> str:
+    return SYSTEM_INSTRUCTION + CAMERA_INSTRUCTION if camera else SYSTEM_INSTRUCTION
 
 
 class TalkingAnimation(FrameProcessor):
@@ -209,12 +225,15 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     - RTVI event handling
     """
 
+    camera = camera_requested(runner_args)
+    logger.info(f"Camera requested: {camera}")
+
     # Initialize the Gemini Live model
     llm = GeminiLiveLLMService(
         api_key=os.getenv("GOOGLE_API_KEY"),
         settings=GeminiLiveLLMService.Settings(
             model="models/gemini-3.1-flash-live-preview",
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=build_system_instruction(camera),
             voice="Charon",  # Aoede, Charon, Fenrir, Kore, Puck
             vad=build_gemini_vad_params(),
             # 對話太長時,Gemini 自動精簡比較早的內容,避免連線到時間上限被切斷;
@@ -270,8 +289,9 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
     @transport.event_handler("on_client_connected")
     async def on_client_connected(transport, client):
         logger.info("Client connected")
-        # 開始接收面試者的鏡頭畫面;面試者沒開鏡頭時,就不會有畫面送進來
-        await maybe_capture_participant_camera(transport, client)
+        # 面試者選擇開鏡頭時,才開始接收鏡頭畫面
+        if camera:
+            await maybe_capture_participant_camera(transport, client)
 
     @transport.event_handler("on_client_disconnected")
     async def on_client_disconnected(transport, client):

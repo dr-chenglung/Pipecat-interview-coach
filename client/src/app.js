@@ -11,6 +11,9 @@ class VoiceChatClient {
     this.client = null;
     this.transportType = DEFAULT_TRANSPORT;
     this.isConnected = false;
+    // 面試者在「開始面試」前選的鏡頭設定;伺服器依這個決定要不要告訴沈經理有畫面
+    this.cameraChosen = false;
+    this.interviewWithCamera = false;
 
     this.setupDOM();
     this.setupEventListeners();
@@ -79,9 +82,14 @@ class VoiceChatClient {
       }
     });
 
-    // 鏡頭開關:預設關閉,由面試者自己決定要不要讓沈經理看到畫面
+    // 鏡頭開關:預設關閉。開始前按,是選擇這場面試要不要開鏡頭;
+    // 以開鏡頭開始的面試,進行中可以暫時關掉、再打開。
     this.camBtn.addEventListener('click', () => {
-      if (this.client) {
+      if (!this.isConnected) {
+        this.cameraChosen = !this.cameraChosen;
+        this.setCamLabel(this.cameraChosen);
+        this.addEvent('camera', this.cameraChosen ? 'Camera will be on' : 'Camera will be off');
+      } else if (this.client && this.interviewWithCamera) {
         const newState = !this.client.isCamEnabled;
         this.client.enableCam(newState);
         this.updateCamButton(newState);
@@ -101,7 +109,7 @@ class VoiceChatClient {
       this.client = new PipecatClient({
         transport,
         enableMic: true,
-        enableCam: false,
+        enableCam: this.cameraChosen,
         callbacks: {
           onConnected: () => {
             this.onConnected();
@@ -133,7 +141,16 @@ class VoiceChatClient {
       this.setupAudio();
 
       // Start bot and connect using config
-      const connectParams = TRANSPORT_CONFIG[this.transportType];
+      // 把鏡頭的選擇一起送給伺服器(伺服器在 runner_args.body 讀到 camera)
+      this.interviewWithCamera = this.cameraChosen;
+      const baseParams = TRANSPORT_CONFIG[this.transportType];
+      const connectParams = {
+        ...baseParams,
+        requestData: {
+          ...baseParams.requestData,
+          body: { camera: this.cameraChosen },
+        },
+      };
       await this.client.startBotAndConnect(connectParams);
     } catch (error) {
       this.addEvent('error', error.message);
@@ -235,7 +252,8 @@ class VoiceChatClient {
     this.connectBtn.textContent = '結束面試';
     this.connectBtn.classList.add('disconnect');
     this.micBtn.disabled = false;
-    this.camBtn.disabled = false;
+    // 沒開鏡頭開始的面試,進行中不能再打開(沈經理不知道會有畫面)
+    this.camBtn.disabled = !this.interviewWithCamera;
     this.transportSelect.disabled = true;
     this.updateMicButton(this.client.isMicEnabled);
     this.updateCamButton(this.client.isCamEnabled);
@@ -252,10 +270,10 @@ class VoiceChatClient {
     this.connectBtn.textContent = '開始面試';
     this.connectBtn.classList.remove('disconnect');
     this.micBtn.disabled = true;
-    this.camBtn.disabled = true;
+    this.camBtn.disabled = false;
     this.transportSelect.disabled = false;
     this.updateMicButton(false);
-    this.updateCamButton(false);
+    this.setCamLabel(this.cameraChosen);
     this.hideSelfView();
     this.clearVideoTrack();
     this.addEvent('disconnected', 'Disconnected from bot');
@@ -266,9 +284,13 @@ class VoiceChatClient {
     this.micBtn.style.backgroundColor = enabled ? '#2563eb' : '#1e293b';
   }
 
-  updateCamButton(enabled) {
+  setCamLabel(enabled) {
     this.camStatus.textContent = enabled ? '鏡頭開啟' : '鏡頭關閉';
     this.camBtn.style.backgroundColor = enabled ? '#2563eb' : '#1e293b';
+  }
+
+  updateCamButton(enabled) {
+    this.setCamLabel(enabled);
     if (enabled) {
       // 開鏡頭時,TrackStarted 不一定會再觸發(例如第二次打開),直接從 client 取軌道
       const track = this.client?.tracks()?.local?.video;
