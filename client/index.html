@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 模擬面試官</title>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Header with controls -->
+    <div class="header">
+      <div class="app-title">
+        <h1>AI 模擬面試官</h1>
+        <span class="subtitle">與資深 HR 沈經理進行一場中文模擬面試</span>
+      </div>
+      <div class="transport-selector">
+        <label for="transport-select">Transport:</label>
+        <select id="transport-select">
+          <option value="smallwebrtc">SmallWebRTC</option>
+        </select>
+      </div>
+      <div class="controls">
+        <button id="mic-btn" class="control-btn" disabled>
+          🎤 <span id="mic-status">麥克風關閉</span>
+        </button>
+        <button id="cam-btn" class="control-btn" disabled
+          title="打開鏡頭後,沈經理每秒會看到一張你的畫面,總評時會給儀態建議。畫面會傳送到 Google Gemini。">
+          📷 <span id="cam-status">鏡頭關閉</span>
+        </button>
+        <button id="connect-btn" class="connect-btn">開始面試</button>
+      </div>
+    </div>
+
+    <!-- Main content area with 50/50 split -->
+    <div class="main-content">
+      <!-- Video panel (left) -->
+      <div class="video-panel">
+        <div id="bot-video-container">
+          <div class="video-placeholder">
+            <span>按「開始面試」後,面試官會出現在這裡</span>
+          </div>
+        </div>
+        <!-- 自己的鏡頭畫面(開鏡頭時才顯示) -->
+        <div id="self-view" class="self-view" hidden>
+          <video id="self-video" autoplay playsinline muted></video>
+          <span class="self-view-label">我的鏡頭</span>
+        </div>
+        <p class="cam-note">鏡頭預設關閉。打開後,沈經理會看到你的畫面(每秒一張,傳送到 Google Gemini),總評時會給儀態建議。</p>
+      </div>
+
+      <!-- Conversation panel (right) -->
+      <div class="conversation-panel">
+        <h3>面試紀錄</h3>
+        <div id="conversation-log"></div>
+      </div>
+    </div>
+
+    <!-- Events panel -->
+    <div class="events-panel">
+      <h3>系統事件</h3>
+      <div id="events-log"></div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/app.js"></script>
+  <link rel="stylesheet" href="/src/style.css" />
+</body>
+
+</html>
