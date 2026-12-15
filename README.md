@@ -163,9 +163,10 @@ npm run dev
 - [AI 面試教練(LiveKit 版)](https://github.com/dr-chenglung/ai-interview-coach):這個專案的後續版本,改用 LiveKit 開發,加入入學口試情境、評分報告、錄影重播和鏡頭表現分析。
 - [悅來餐廳語音訂位客服](https://github.com/dr-chenglung/Pipecat-restaurant-agent):同樣用 Pipecat 和 Gemini Live 製作,示範語言模型呼叫工具(function calling)完成訂位。
 
-## 致謝
+## 致謝與授權
 
-- 程式架構改自 Pipecat 官方範例 [pipecat-examples/simple-chatbot](https://github.com/pipecat-ai/pipecat-examples/tree/main/simple-chatbot)(BSD 2-Clause 授權),機器人動畫影格也來自這個範例。
+- 本專案以 MIT 授權釋出，詳見 [LICENSE](LICENSE)。
+- 程式架構改自 Pipecat 官方範例 [pipecat-examples/simple-chatbot](https://github.com/pipecat-ai/pipecat-examples/tree/main/simple-chatbot)(BSD 2-Clause 授權),機器人動畫影格也來自這個範例；原始授權條款見 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md)。
 - 語音模型:[Google Gemini Live API](https://ai.google.dev/gemini-api/docs/live)。
 - 說話偵測:[Silero VAD](https://github.com/snakers4/silero-vad)。
 

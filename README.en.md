@@ -163,9 +163,10 @@ npm run dev
 - [AI Interview Coach (LiveKit version)](https://github.com/dr-chenglung/ai-interview-coach): the next version of this project. It is built with LiveKit and adds a university admission interview, scoring reports, video replay, and camera-based body language analysis.
 - [Yuelai Restaurant Voice Booking Agent](https://github.com/dr-chenglung/Pipecat-restaurant-agent): also built with Pipecat and Gemini Live. It shows how a language model calls tools (function calling) to make bookings.
 
-## Credits
+## Credits and license
 
-- The code structure comes from the Pipecat example [pipecat-examples/simple-chatbot](https://github.com/pipecat-ai/pipecat-examples/tree/main/simple-chatbot) (BSD 2-Clause license). The robot animation frames also come from this example.
+- This project is released under the MIT License. See [LICENSE](LICENSE).
+- The code structure comes from the Pipecat example [pipecat-examples/simple-chatbot](https://github.com/pipecat-ai/pipecat-examples/tree/main/simple-chatbot) (BSD 2-Clause license). The robot animation frames also come from this example. The original license is in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 - Voice model: [Google Gemini Live API](https://ai.google.dev/gemini-api/docs/live).
 - Speech detection: [Silero VAD](https://github.com/snakers4/silero-vad).
 
